@@ -47,7 +47,7 @@ function formattedDateTime(value) {
 </script>
 
 <template>
-  <div class="overflow-hidden border-t border-heritage-gold/30 bg-heritage-navy text-white"
+  <div class="fixed inset-x-0 bottom-0 z-40 overflow-hidden border-t border-heritage-gold/30 bg-heritage-navy text-white"
     role="region" aria-label="Market price ticker">
     <div v-if="items.length" class="ticker-track flex w-max items-center py-2">
       <div v-for="(item, itemIndex) in tickerItems" :key="`${item.id}-${itemIndex}`"

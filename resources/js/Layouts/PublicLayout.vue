@@ -10,7 +10,7 @@ const page = usePage()
 
 <template>
 
-    <div class="min-h-screen bg-white">
+    <div class="min-h-screen bg-white pb-10">
 
         <Header />
 
