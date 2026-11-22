@@ -153,7 +153,6 @@ function closeSidebar() {
                     <a v-if="can('board_management')" href="/admin/page-content/board" :class="['admin-sub-item', subItemClass('/admin/page-content/board')]">Board &amp; Management</a>
                     <template v-if="can('pages')">
                     <a href="/admin/page-content/governance" :class="['admin-sub-item', subItemClass('/admin/page-content/governance')]">Corporate Governance</a>
-                    <a href="/admin/page-content/fees" :class="['admin-sub-item', subItemClass('/admin/page-content/fees')]">Fees &amp; Charges</a>
                     <a href="/admin/page-content/resources" :class="['admin-sub-item', subItemClass('/admin/page-content/resources')]">Investor Resources</a>
                     <p class="px-2 pb-1 pt-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/35">
                         Legal
@@ -244,22 +243,7 @@ function closeSidebar() {
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                         <circle cx="9" cy="8" r="3" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a3 3 0 1 0-2-5.7M17 14c2.4.4 4 2.6 4 5" />
                     </svg>
-                    Admin Users
-                </a>
-                <a v-if="isSuperAdmin" href="/admin/role-assignments" :class="['admin-nav-item', navClass('/admin/role-assignments')]">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                        <path d="M4 5h16M4 12h16M4 19h16" />
-                        <circle cx="8" cy="5" r="2" />
-                        <circle cx="16" cy="12" r="2" />
-                        <circle cx="10" cy="19" r="2" />
-                    </svg>
-                    Assign Admin Roles
-                </a>
-                <a v-if="isSuperAdmin" href="/admin/user-types" :class="['admin-nav-item', navClass('/admin/user-types')]">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                        <path d="M4 5h16M4 12h16M4 19h16" /><circle cx="8" cy="5" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="10" cy="19" r="2" />
-                    </svg>
-                    User Types &amp; Permissions
+                    Admin Access
                 </a>
             </div>
         </nav>

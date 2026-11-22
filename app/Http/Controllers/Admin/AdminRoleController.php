@@ -8,33 +8,17 @@ use App\Models\User;
 use App\Support\AdminFeatures;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
 
 class AdminRoleController extends Controller
 {
     public function index()
     {
-        return Inertia::render('Admin/UserTypes/Index', [
-            'roles' => AdminRole::withCount('users')->latest()->get(),
-            'features' => AdminFeatures::all(),
-        ]);
+        return to_route('admin.users', ['tab' => 'roles']);
     }
 
     public function assignments()
     {
-        return Inertia::render('Admin/RoleAssignments/Index', [
-            'users' => User::with('adminRole')
-                ->where(function ($query) {
-                    $query->where('is_admin', true)
-                        ->orWhereNotNull('admin_role_id');
-                })
-                ->where('is_super_admin', false)
-                ->orderBy('name')
-                ->get(),
-            'roles' => AdminRole::where('is_active', true)
-                ->orderBy('name')
-                ->get(),
-        ]);
+        return to_route('admin.users', ['tab' => 'users']);
     }
 
     public function assign(Request $request, User $user)

@@ -11,7 +11,7 @@ class AccountOpeningFormSchema
     private const STEP_TITLES = [
         'individual' => ['Applicant details', 'Next of Kin', 'Bank details', 'Documents & Declaration'],
         'corporate' => ['Company details', 'Directors / Signatories', 'Bank details', 'Documents & Declaration'],
-        'joint' => ['Joint account details', 'Account holders', 'Bank details', 'Documents & Declaration'],
+        'joint' => ['Joint account details', 'Account holders', 'Documents & Declaration'],
         'minor' => ['Minor details', 'Parent / Guardian', 'Bank details', 'Documents & Declaration'],
         'estate' => ['Estate details', 'Administrators', 'Bank details', 'Documents & Declaration'],
     ];
@@ -20,13 +20,13 @@ class AccountOpeningFormSchema
         'individual' => [
             'accountLabel' => 'Individual Account',
             'fieldsByStep' => [
-                ['surname', 'other_names', 'gender', 'date_of_birth', 'residential_address', 'telephone', 'occupation', 'contact_address', 'email', 'nationality', 'state_of_origin', 'lga', 'id_type', 'id_number', 'id_expiry', 'mother_maiden_name'],
+                ['surname', 'other_names', 'gender', 'date_of_birth', 'residential_address', 'telephone', 'occupation', 'contact_address', 'email', 'nationality', 'state_of_origin', 'lga', 'nin', 'id_type', 'id_number', 'id_expiry', 'mother_maiden_name'],
                 ['next_of_kin_name', 'next_of_kin_relationship', 'next_of_kin_telephone', 'next_of_kin_occupation'],
                 ['direct_cash_settlement', 'chn', 'bvn', 'bank_name', 'bank_account_number', 'bank_account_name', 'account_type', 'account_opened_at'],
             ],
             'requiredFieldsByStep' => [
-                ['surname', 'other_names', 'date_of_birth', 'nationality', 'id_type', 'id_number', 'id_expiry'],
-                ['telephone', 'email', 'residential_address'],
+                ['surname', 'other_names', 'date_of_birth', 'nationality', 'telephone', 'email', 'residential_address', 'nin', 'id_type', 'id_number', 'id_expiry'],
+                ['next_of_kin_name', 'next_of_kin_relationship', 'next_of_kin_telephone', 'next_of_kin_occupation'],
                 ['bank_name', 'bank_account_number', 'bank_account_name', 'account_type', 'bvn', 'direct_cash_settlement'],
             ],
             'peopleField' => null,
@@ -38,6 +38,15 @@ class AccountOpeningFormSchema
                 ['company_name', 'rc_number', 'date_of_registration', 'business_address', 'direct_cash_settlement', 'chn', 'file_number'],
                 ['directors'],
                 ['bank_name', 'bank_branch', 'bank_account_name', 'bank_account_number', 'account_opened_at', 'account_type', 'bvn'],
+            ],
+            'documentUploads' => [
+                ['key' => 'cac_documents', 'label' => 'All CAC Documents i.e. (Certificate of Incorporation, CAC 02, CAC 07 etc)'],
+                ['key' => 'signatory_identity_documents', 'label' => 'ID Cards of the Signatories to the Account'],
+                ['key' => 'board_signature_mandate', 'label' => 'Board of Directors Signature Mandate'],
+                ['key' => 'account_creation_resolution', 'label' => 'Resolution from the Company authorizing the account creation'],
+                ['key' => 'signatory_authorization_resolution', 'label' => 'Resolution naming the signatories as people to sign on the accounts'],
+                ['key' => 'company_signatory_utility_bills', 'label' => 'Utility bill of the company and the signatories'],
+                ['key' => 'signatory_passport_photographs', 'label' => 'Two recent passport photographs each of the signatories'],
             ],
             'requiredFieldsByStep' => [
                 ['company_name', 'rc_number', 'business_address', 'directors'],
@@ -59,14 +68,23 @@ class AccountOpeningFormSchema
         'joint' => [
             'accountLabel' => 'Joint Account',
             'fieldsByStep' => [
-                ['joint_account_name', 'joint_address', 'joint_contact_number', 'direct_cash_settlement', 'chn', 'file_number'],
+                ['joint_account_name', 'joint_address', 'joint_contact_number', 'direct_cash_settlement', 'chn'],
                 ['joint_applicants'],
-                ['bank_name', 'bank_branch', 'bank_account_name', 'bank_account_number', 'account_opened_at', 'bvn', 'account_type'],
             ],
             'requiredFieldsByStep' => [
                 ['joint_account_name', 'joint_address', 'joint_contact_number', 'direct_cash_settlement'],
                 ['joint_applicants'],
-                ['bank_name', 'bank_account_number', 'bank_account_name', 'account_type', 'bvn'],
+            ],
+            'documentUploads' => [
+                ['key' => 'joint_identity_documents', 'label' => 'Valid ID cards of all parties to the account'],
+                ['key' => 'joint_signature_mandate', 'label' => 'Signature mandate (sole or both signatories)'],
+                ['key' => 'joint_account_authority', 'label' => 'Authority to create an account with HCML, signed by both parties'],
+                ['key' => 'joint_utility_bills', 'label' => 'Recent utility bills (not older than 3 months)'],
+                ['key' => 'joint_passport_photographs', 'label' => 'Two recent passport photographs of each signatory'],
+            ],
+            'staffFields' => [
+                ['key' => 'know_your_customer', 'label' => 'Know Your Customer', 'type' => 'yes_no'],
+                ['key' => 'file_number', 'label' => 'File No.', 'type' => 'text'],
             ],
             'peopleField' => 'joint_applicants',
             'peopleSingularLabel' => 'Joint Account Holder',
@@ -87,6 +105,13 @@ class AccountOpeningFormSchema
                 ['guardian_name', 'guardian_relationship', 'guardian_telephone', 'guardian_occupation'],
                 ['bank_name', 'bank_branch', 'bank_account_number', 'bank_account_name', 'account_type', 'account_opened_at', 'bvn', 'chn', 'additional_information'],
             ],
+            'documentUploads' => [
+                ['key' => 'minor_passport_photograph', 'label' => 'Recent passport photograph of the minor'],
+                ['key' => 'guardian_passport_photograph', 'label' => 'Recent passport photograph of the guardian'],
+                ['key' => 'identity_document', 'label' => "Copy of identification card (National ID, Drivers' License, Int'l Passport or Voters Card)"],
+                ['key' => 'utility_bill', 'label' => 'Current copy of utility bill'],
+                ['key' => 'birth_certificate', 'label' => 'Birth certificate of the minor'],
+            ],
             'requiredFieldsByStep' => [
                 ['surname', 'other_names', 'date_of_birth', 'nationality', 'id_type', 'id_number', 'id_expiry', 'telephone', 'email', 'residential_address'],
                 ['guardian_name', 'guardian_relationship', 'guardian_telephone'],
@@ -101,6 +126,14 @@ class AccountOpeningFormSchema
                 ['estate_name', 'deceased_date_of_birth', 'mother_maiden_name', 'estate_address', 'direct_cash_settlement', 'chn', 'file_number'],
                 ['administrators'],
                 ['bank_name', 'bank_branch', 'bank_account_name', 'bank_account_number', 'account_opened_at', 'account_type', 'bvn'],
+            ],
+            'documentUploads' => [
+                ['key' => 'estate_probate_document', 'label' => 'Will or Letter of Administration from the Probate Registry'],
+                ['key' => 'death_certificate', 'label' => 'Death Certificate'],
+                ['key' => 'newspaper_publication', 'label' => 'Newspaper Publication'],
+                ['key' => 'signatory_identity_documents', 'label' => 'ID Cards of the Signatories to the Account'],
+                ['key' => 'utility_bill', 'label' => 'Utility Bill'],
+                ['key' => 'signatory_passport_photographs', 'label' => 'Two recent passport photographs each of the signatories'],
             ],
             'requiredFieldsByStep' => [
                 ['estate_name', 'deceased_date_of_birth', 'estate_address'],
@@ -137,6 +170,7 @@ class AccountOpeningFormSchema
         'id_type' => 'Means of Identification',
         'id_number' => 'Identification Number',
         'id_expiry' => 'ID Expiry Date',
+        'nin' => 'National Identification Number (NIN)',
         'residential_address' => 'Residential Address',
         'contact_address' => 'Contact Address',
         'next_of_kin_name' => 'Next of Kin Name',
@@ -150,7 +184,7 @@ class AccountOpeningFormSchema
         'bank_account_number' => 'Bank Account Number (10 digits)',
         'bank_account_name' => 'Bank Account Name',
         'account_type' => 'Account Type',
-        'account_opened_at' => 'Date Account Was Opened',
+        'account_opened_at' => 'Date of Account Created',
         'direct_cash_settlement' => 'Direct Cash Settlement',
         'bvn' => 'Bank Verification Number (BVN - 11 digits)',
         'chn' => 'Clearing House Number (CHN)',
@@ -237,7 +271,27 @@ class AccountOpeningFormSchema
         $definition['type'] = $type;
         $definition['stepTitles'] = self::STEP_TITLES[$type];
         $definition['fieldLabels'] = self::FIELD_LABELS;
+        if ($type === 'corporate') {
+            $definition['fieldLabels']['account_opened_at'] = 'Date Account Opened';
+        }
+        $definition['documentUploads'] = $definition['documentUploads'] ?? [];
+        $definition['staffFields'] = $definition['staffFields'] ?? [];
         $definition['personFieldLabels'] = self::PERSON_FIELD_LABELS;
+        if ($type === 'joint') {
+            $definition['fieldLabels']['joint_address'] = 'Address';
+            $definition['fieldLabels']['joint_contact_number'] = 'Contact No.';
+            $definition['fieldLabels']['chn'] = 'CHN';
+            $definition['personFieldLabels'] = array_replace(self::PERSON_FIELD_LABELS, [
+                'name' => 'Name',
+                'telephone' => 'Mobile No.',
+                'email' => 'Email',
+                'lga_of_origin' => 'LGA',
+                'next_of_kin_name' => 'Next of Kin',
+                'next_of_kin_relationship' => 'Relationship',
+                'next_of_kin_telephone' => 'Next of Kin Telephone No.',
+                'next_of_kin_email' => 'Next of Kin Email Address',
+            ]);
+        }
         $definition['personFields'] = $definition['personFields'] ?? [];
         $definition['peopleMaximum'] = $definition['peopleMaximum'] ?? 20;
         $definition['requiredPersonFields'] = $definition['peopleField'] === null
@@ -282,10 +336,11 @@ class AccountOpeningFormSchema
             'termsConditions' => [
                 'title' => 'Terms and Conditions',
                 'clauses' => $terms,
-                'acknowledgement' => 'I/We, the undersigned, have read and are in agreement with the Terms & Conditions and the Risk Disclosures above.',
+                'acknowledgement' => 'I/We, the undersigned, have read and are in agreement with the Terms & Conditions above.',
             ],
             'antiMoneyLaundering' => [
                 'title' => 'Anti-Money Laundering Act',
+                'acknowledgement' => 'I/We hereby confirm that the information provided is accurate and consent to Heritage Capital Markets processing our information for account opening and required identity verification.',
                 'paragraphs' => [
                     'To help the Federal Government of Nigeria fight the funding of terrorism and money laundering activities, the Money Laundering (Prohibition) Act 2013 requires all financial and non-financial institutions to obtain, verify and record information that identifies each person who opens an account. In this regard, when you open an account with us at HCML, we will ask for your name, address, means of identification, occupation and other information that will enable us to identify you and verify your identity on an ongoing basis.',
                     'Furthermore, in compliance with the Money Laundering (Prohibition) Act 2013, any single transaction, lodgement or transfer of funds in excess of ₦5,000,000.00 or its equivalent in the case of an individual, or ₦10,000,000.00 or its equivalent in the case of a corporate body, shall be reported in writing within seven (7) days to the Nigerian Financial Intelligence Unit (NFIU) and the functions of the Securities & Exchange Commission (as applicable).',
@@ -293,6 +348,7 @@ class AccountOpeningFormSchema
             ],
             'eIndemnity' => [
                 'title' => 'E-Indemnity',
+                'acknowledgement' => 'I/We have read, understood and agree to the E-Indemnity terms above.',
                 'paragraphs' => [
                     'Whereas I/We, whose name(s), email address(es) and telephone number(s) are provided in this application, hereby declare that I/We are fully aware that Buy and/or Sell Mandates for the trade of shares/stocks/bonds through our CENTRAL SECURITIES CLEARING SYSTEM LTD (CSCS) Account domiciled with the company shall be by Buy and/or Sell Mandate Form executed in accordance with the service offering subscribed to, and such instructions must emanate from the email address and phone number(s) filled in this account opening form or by a hard copy of a duly executed mandate form by authorized signatories.',
                     'I/We understand that the company is not required to verify the identity of the person giving instructions in my/our name provided the instructions are in line with our records with the Company.',
@@ -307,6 +363,7 @@ class AccountOpeningFormSchema
             ],
             'riskDisclosure' => [
                 'title' => 'Risk Disclosure Statement',
+                'acknowledgement' => 'I/We have read, understood and accept the risks described above.',
                 'paragraphs' => [
                     'As a client of Heritage Capital Markets Limited, you must acknowledge and accept that there can be no guarantee of profits or exemption from losses while executing orders for the purchase and/or sale of SECURITIES being traded on the floor of the Nigerian Stock Exchange.',
                     'It is vital for you to understand that the inherent nature of trading securities entails significant risks, and past performance cannot assure future outcomes. The value of investments may fluctuate, resulting in potential financial losses, including the loss of principal invested. Therefore, before engaging in any trading activities, you should meticulously evaluate your investment objectives, risk tolerance, and financial circumstances.',

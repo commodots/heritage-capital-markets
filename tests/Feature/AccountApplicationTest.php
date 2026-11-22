@@ -95,13 +95,14 @@ class AccountApplicationTest extends TestCase
             ->post('/open-account/individual/save-step', [
                 'step' => 1,
                 'form_data' => json_encode([
-                    'id_type' => 'NIN',
-                    'id_number' => '1234',
+                    'id_type' => 'International Passport',
+                    'id_number' => 'P1234',
+                    'nin' => '1234',
                     'bvn' => '1234',
                 ]),
             ])
             ->assertRedirect('/open-account/individual')
-            ->assertSessionHasErrors(['id_number', 'bvn']);
+            ->assertSessionHasErrors(['nin', 'bvn']);
 
         $this->from('/open-account/individual')
             ->post('/open-account/individual/save-step', [
@@ -161,12 +162,17 @@ class AccountApplicationTest extends TestCase
                 'other_names' => 'Ada',
                 'date_of_birth' => '1990-01-01',
                 'nationality' => 'Nigerian',
-                'id_type' => 'NIN',
-                'id_number' => '12345678901',
+                'nin' => '12345678901',
+                'id_type' => 'International Passport',
+                'id_number' => 'P1234567',
                 'id_expiry' => '2030-01-01',
                 'telephone' => '08012345678',
                 'email' => 'applicant@example.com',
                 'residential_address' => '1 Example Street',
+                'next_of_kin_name' => 'Sam Example',
+                'next_of_kin_relationship' => 'Sibling',
+                'next_of_kin_telephone' => '08012345678',
+                'next_of_kin_occupation' => 'Accountant',
                 'bank_name' => 'Example Bank',
                 'bank_account_number' => '0123456789',
                 'bank_account_name' => 'Ada Example',
@@ -179,8 +185,12 @@ class AccountApplicationTest extends TestCase
         $this->post('/open-account/individual/submit', [
             'application_id' => $application->id,
             'declaration_accepted' => '1',
+            'declaration_acknowledgements' => $this->legalAcknowledgements(),
             'legal_signatories' => [$this->legalSignatory('Ada Example')],
             'indemnity_date' => '2025-01-01',
+            'indemnity_witness_name' => 'Jordan Witness',
+            'indemnity_witness_signature' => 'Jordan Witness',
+            'indemnity_witness_date' => '2025-01-01',
         ])->assertRedirect()->assertSessionHasErrors('form_data');
 
         $this->assertSame('draft', $application->fresh()->status);
@@ -193,8 +203,12 @@ class AccountApplicationTest extends TestCase
         $this->post('/open-account/individual/submit', [
             'application_id' => $application->id,
             'declaration_accepted' => '1',
+            'declaration_acknowledgements' => $this->legalAcknowledgements(),
             'legal_signatories' => [$this->legalSignatory('Ada Example')],
             'indemnity_date' => '2025-01-01',
+            'indemnity_witness_name' => 'Jordan Witness',
+            'indemnity_witness_signature' => 'Jordan Witness',
+            'indemnity_witness_date' => '2025-01-01',
         ])->assertRedirect()->assertSessionHasErrors('form_data');
     }
 
@@ -212,7 +226,14 @@ class AccountApplicationTest extends TestCase
             'application_id' => $application->id,
             'declaration_accepted' => '1',
             'legal_signatories' => [],
-        ])->assertRedirect()->assertSessionHasErrors(['legal_signatories', 'indemnity_date']);
+        ])->assertRedirect()->assertSessionHasErrors([
+            'declaration_acknowledgements',
+            'legal_signatories',
+            'indemnity_date',
+            'indemnity_witness_name',
+            'indemnity_witness_signature',
+            'indemnity_witness_date',
+        ]);
 
         $this->assertSame('draft', $application->fresh()->status);
     }
@@ -270,8 +291,12 @@ class AccountApplicationTest extends TestCase
         $this->post('/open-account/individual/submit', [
             'application_id' => $application->id,
             'declaration_accepted' => '1',
+            'declaration_acknowledgements' => $this->legalAcknowledgements(),
             'legal_signatories' => [$this->legalSignatory('Ada Example')],
             'indemnity_date' => '2025-01-01',
+            'indemnity_witness_name' => 'Jordan Witness',
+            'indemnity_witness_signature' => 'Jordan Witness',
+            'indemnity_witness_date' => '2025-01-01',
         ])->assertRedirect()->assertSessionHasErrors('form_data');
 
         $this->assertDatabaseHas('account_applications', [
@@ -318,9 +343,14 @@ class AccountApplicationTest extends TestCase
                 'other_names' => 'Ada',
                 'date_of_birth' => '1990-01-01',
                 'nationality' => 'Nigerian',
+                'nin' => '12345678901',
                 'id_type' => 'International Passport',
                 'id_number' => 'P1234567',
                 'id_expiry' => '2030-01-01',
+                'next_of_kin_name' => 'Sam Example',
+                'next_of_kin_relationship' => 'Sibling',
+                'next_of_kin_telephone' => '08012345678',
+                'next_of_kin_occupation' => 'Accountant',
                 'direct_cash_settlement' => 'no',
             ],
             'corporate' => $common + [
@@ -376,15 +406,80 @@ class AccountApplicationTest extends TestCase
                 ->latest('id')
                 ->firstOrFail();
 
-            $this->post("/open-account/{$type}/submit", [
+            $submissionData = [
                 'application_id' => $application->id,
                 'declaration_accepted' => '1',
+                'declaration_acknowledgements' => $this->legalAcknowledgements(),
                 'legal_signatories' => array_map(
                     fn (string $name) => $this->legalSignatory($name),
                     $signersByType[$type],
                 ),
                 'indemnity_date' => '2025-01-01',
-            ])->assertRedirect();
+            ];
+            if (in_array($type, ['individual', 'joint'], true)) {
+                $submissionData['indemnity_witness_name'] = 'Jordan Witness';
+                $submissionData['indemnity_witness_signature'] = 'Jordan Witness';
+                $submissionData['indemnity_witness_date'] = '2025-01-01';
+            }
+            $schema = AccountOpeningFormSchema::forType($type);
+            $missingAcknowledgements = $submissionData;
+            unset($missingAcknowledgements['declaration_acknowledgements']);
+            $this->post("/open-account/{$type}/submit", $missingAcknowledgements)
+                ->assertRedirect()
+                ->assertSessionHasErrors('declaration_acknowledgements');
+
+            if ($type === 'joint') {
+                $missingWitness = $submissionData;
+                unset(
+                    $missingWitness['indemnity_witness_name'],
+                    $missingWitness['indemnity_witness_signature'],
+                    $missingWitness['indemnity_witness_date'],
+                );
+                $this->post('/open-account/joint/submit', $missingWitness)
+                    ->assertRedirect()
+                    ->assertSessionHasErrors([
+                        'indemnity_witness_name',
+                        'indemnity_witness_signature',
+                        'indemnity_witness_date',
+                    ]);
+            }
+
+            if ($schema['documentUploads'] !== []) {
+                $firstDocument = $schema['documentUploads'][0]['key'];
+                $this->post("/open-account/{$type}/submit", $submissionData)
+                    ->assertRedirect()
+                    ->assertSessionHasErrors('documents.'.$firstDocument);
+
+                foreach ($schema['documentUploads'] as $document) {
+                    $submissionData['documents'][$document['key'].'_1'] = UploadedFile::fake()
+                        ->create('supporting-document.pdf', 10, 'application/pdf');
+                }
+
+                if ($type === 'joint') {
+                    foreach ($schema['documentUploads'] as $document) {
+                        $missingDocument = $submissionData;
+                        unset($missingDocument['documents'][$document['key'].'_1']);
+                        $this->post('/open-account/joint/submit', $missingDocument)
+                            ->assertRedirect()
+                            ->assertSessionHasErrors('documents.'.$document['key']);
+                    }
+                }
+            }
+
+            $this->post("/open-account/{$type}/submit", $submissionData)
+                ->assertRedirect(route('open-account.success', [
+                    'type' => $type,
+                    'reference' => $application->reference,
+                ]));
+
+            $this->get(route('open-account.success', [
+                'type' => $type,
+                'reference' => $application->reference,
+            ]))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->component('AccountOpening/Submitted')
+                    ->where('reference', $application->reference));
 
             $this->assertDatabaseHas('account_applications', [
                 'id' => $application->id,
@@ -396,18 +491,55 @@ class AccountApplicationTest extends TestCase
             $this->assertCount(count($signersByType[$type]), $application->form_data['legal_signatories']);
             $this->assertSame('Ada Example', $application->form_data['legal_signatories'][0]['terms_name']);
             $this->assertSame('2025-01-01', $application->form_data['indemnity_date']);
-            $schema = AccountOpeningFormSchema::forType($type);
+            $this->assertSame($this->legalAcknowledgements(), $application->form_data['declaration_acknowledgements']);
             $pdfHtml = view('pdf.account-application', [
                 'application' => $application,
                 'fieldLabels' => $schema['fieldLabels'],
                 'personFieldLabels' => $schema['personFieldLabels'],
                 'legalDisclosure' => $schema['legalDisclosure'],
+                'documentUploads' => $schema['documentUploads'],
+                'staffFields' => $schema['staffFields'],
             ])->render();
             $this->assertStringContainsString('Terms and Conditions', $pdfHtml);
             $this->assertStringContainsString('Anti-Money Laundering Act', $pdfHtml);
             $this->assertStringContainsString('Risk Disclosure Statement', $pdfHtml);
             $this->assertStringContainsString('Conditions Accepted', $pdfHtml);
             $this->assertStringContainsString('Terms and Conditions Signature', $pdfHtml);
+            if ($type === 'corporate') {
+                $this->assertStringContainsString('All CAC Documents', $pdfHtml);
+                $this->assertStringContainsString('Two recent passport photographs each of the signatories', $pdfHtml);
+                $this->assertSame('Date Account Opened', $schema['fieldLabels']['account_opened_at']);
+                $this->assertCount(7, $schema['documentUploads']);
+            }
+            if ($type === 'joint') {
+                $this->assertStringContainsString('Official Use Only', $pdfHtml);
+                $this->assertStringContainsString('For HCML use only', $pdfHtml);
+                $this->assertStringContainsString('Internal Control', $pdfHtml);
+                $this->assertStringContainsString('Know Your Customer', $pdfHtml);
+                $this->assertStringContainsString('File No.', $pdfHtml);
+                $this->assertStringContainsString('To be filled by HCML staff.', $pdfHtml);
+                $this->assertCount(3, $schema['stepTitles']);
+                $this->assertCount(5, $schema['documentUploads']);
+                $this->assertNotContains('bank_name', array_merge(...$schema['fieldsByStep']));
+                $this->assertArrayNotHasKey('bank_name', $application->form_data);
+                $blankFormHtml = view('pdf.account-opening-blank', ['schema' => $schema])->render();
+                $this->assertStringContainsString('Joint Account Holder 2', $blankFormHtml);
+                $this->assertStringContainsString('Witness (required)', $blankFormHtml);
+            }
+            if ($type === 'minor') {
+                $this->assertCount(5, $schema['documentUploads']);
+                $this->assertStringContainsString('Birth certificate of the minor', $pdfHtml);
+            }
+            if ($type === 'estate') {
+                $this->assertCount(6, $schema['documentUploads']);
+                $this->assertStringContainsString('Will or Letter of Administration from the Probate Registry', $pdfHtml);
+            }
+            if ($schema['documentUploads'] !== []) {
+                foreach ($schema['documentUploads'] as $document) {
+                    $this->assertArrayHasKey($document['key'].'_1', $application->documents);
+                }
+            }
+            $this->assertSame(4, substr_count($pdfHtml, 'Accepted: Yes'));
             Storage::disk('local')->assertExists($application->pdf_path);
             Storage::disk('public')->assertMissing($application->pdf_path);
 
@@ -439,9 +571,14 @@ class AccountApplicationTest extends TestCase
             'other_names' => 'Ada',
             'date_of_birth' => '1990-01-01',
             'nationality' => 'Nigerian',
-            'id_type' => 'NIN',
+            'nin' => '12345678901',
+            'id_type' => 'International Passport',
             'id_number' => '12345678901',
             'id_expiry' => '2030-01-01',
+            'next_of_kin_name' => 'Sam Example',
+            'next_of_kin_relationship' => 'Sibling',
+            'next_of_kin_telephone' => '08012345678',
+            'next_of_kin_occupation' => 'Accountant',
             'telephone' => '08012345678',
             'email' => 'applicant@example.com',
             'residential_address' => '1 Example Street',
@@ -463,8 +600,12 @@ class AccountApplicationTest extends TestCase
         $this->post('/open-account/individual/submit', [
             'application_id' => $application->id,
             'declaration_accepted' => '1',
+            'declaration_acknowledgements' => $this->legalAcknowledgements(),
             'legal_signatories' => [$this->legalSignatory('Ada Example')],
             'indemnity_date' => '2025-01-01',
+            'indemnity_witness_name' => 'Jordan Witness',
+            'indemnity_witness_signature' => 'Jordan Witness',
+            'indemnity_witness_date' => '2025-01-01',
             'documents' => [
                 'passport_photo' => UploadedFile::fake()->create('passport.jpg', 10, 'image/jpeg'),
             ],
@@ -537,6 +678,16 @@ class AccountApplicationTest extends TestCase
             'aml_date' => '2025-01-01',
             'indemnity_name' => $name,
             'indemnity_signature' => $name,
+        ];
+    }
+
+    private function legalAcknowledgements(): array
+    {
+        return [
+            'termsConditions' => true,
+            'antiMoneyLaundering' => true,
+            'eIndemnity' => true,
+            'riskDisclosure' => true,
         ];
     }
 }

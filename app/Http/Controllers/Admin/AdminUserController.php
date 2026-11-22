@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminRole;
 use App\Models\User;
+use App\Support\AdminFeatures;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
@@ -23,7 +24,8 @@ class AdminUserController extends Controller
                 })
                 ->latest()
                 ->get(),
-            'roles' => AdminRole::where('is_active', true)->orderBy('name')->get(),
+            'roles' => AdminRole::withCount('users')->orderBy('name')->get(),
+            'features' => AdminFeatures::all(),
         ]);
     }
 

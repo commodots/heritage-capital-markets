@@ -18,6 +18,7 @@ const form = useForm(
     linkedin: props.settings.linkedin || '',
     instagram: props.settings.instagram || '',
     footer_text: props.settings.footer_text || '',
+    whatsapp_business_phone: props.settings.whatsapp_business_phone || '',
   }
 )
 function submit() {
@@ -67,6 +68,13 @@ function submit() {
             Text</span>
           <textarea v-model="form.footer_text" rows="3" class="mt-1 w-full rounded border p-3">
           </textarea>
+        </label>
+        <label class="block">
+          <span class="text-sm font-medium">WhatsApp Business Number</span>
+          <input v-model="form.whatsapp_business_phone" type="tel" autocomplete="tel"
+            placeholder="Include country code, e.g. +234 801 234 5678"
+            class="mt-1 w-full rounded border p-3">
+          <span class="mt-1 block text-sm text-slate-500">Leave blank to hide the WhatsApp chat widget.</span>
         </label>
         <button class="btn-gold">Save Settings</button>
       </form>

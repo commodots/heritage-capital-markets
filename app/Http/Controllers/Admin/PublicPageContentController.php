@@ -18,7 +18,6 @@ class PublicPageContentController extends Controller
         'investor-login' => 'Generic',
         'board' => 'BoardManagement',
         'governance' => 'CorporateGovernance',
-        'fees' => 'FeesCharges',
         'resources' => 'Resources',
         'privacy' => 'PrivacyPolicy',
         'terms' => 'TermsOfUse',

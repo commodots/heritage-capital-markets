@@ -21,13 +21,6 @@ class PublicContentPageController extends Controller
         ]);
     }
 
-    public function feesCharges()
-    {
-        return Inertia::render('FeesCharges', [
-            'content' => PublicPageContent::values(),
-        ]);
-    }
-
     public function legal(string $group)
     {
         $pageGroup = PublicPageContent::group($group);

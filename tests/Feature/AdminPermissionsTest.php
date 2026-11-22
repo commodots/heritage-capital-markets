@@ -58,7 +58,7 @@ class AdminPermissionsTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_super_admin_can_assign_roles_from_the_role_assignments_page(): void
+    public function test_super_admin_can_manage_access_from_the_unified_page(): void
     {
         $role = AdminRole::create([
             'name' => 'Content Manager',
@@ -75,12 +75,21 @@ class AdminPermissionsTest extends TestCase
         ]);
 
         $this->actingAs($superAdmin)
-            ->get('/admin/role-assignments')
+            ->get('/admin/users')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Admin/RoleAssignments/Index')
-                ->where('users.0.id', $admin->id)
-                ->has('roles'));
+                ->component('Admin/AdminUsers/Index')
+                ->has('users')
+                ->has('roles')
+                ->where('features.dashboard', 'Dashboard'));
+
+        $this->actingAs($superAdmin)
+            ->get('/admin/user-types')
+            ->assertRedirect(route('admin.users', ['tab' => 'roles']));
+
+        $this->actingAs($superAdmin)
+            ->get('/admin/role-assignments')
+            ->assertRedirect(route('admin.users', ['tab' => 'users']));
 
         $this->actingAs($superAdmin)
             ->put("/admin/role-assignments/{$admin->id}", [

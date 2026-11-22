@@ -11,6 +11,10 @@ class SiteSettingController extends Controller
     public function index()
     {
         $settings = SiteSetting::query()->pluck('value', 'key')->all();
+        if (! array_key_exists('whatsapp_business_phone', $settings)) {
+            $settings['whatsapp_business_phone'] = config('services.whatsapp.business_phone', '');
+        }
+
         return Inertia::render('Admin/Settings/Index', [
             'settings' => $settings,
         ]);
@@ -28,6 +32,7 @@ class SiteSettingController extends Controller
             'linkedin'=>['nullable','string','max:500'],
             'instagram'=>['nullable','string','max:500'],
             'footer_text'=>['nullable','string','max:1000'],
+            'whatsapp_business_phone'=>['nullable','string','max:32'],
         ]);
 
         foreach ($data as $key => $value) {

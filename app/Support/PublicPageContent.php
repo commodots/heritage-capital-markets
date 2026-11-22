@@ -313,17 +313,6 @@ class PublicPageContent
                     'governance_contact_text' => ['For questions about our governance practices, please contact us.', 500, false],
                 ],
             ],
-            'fees' => [
-                'title' => 'Fees & Charges',
-                'fields' => [
-                    'fees_eyebrow' => ['Investment Solutions', 100, false],
-                    'fees_title' => ['Fees & Charges', 255, false],
-                    'fees_intro' => ['Get clear information about the costs associated with our services.', 2000, true],
-                    'fees_section_title' => ['Request current fee information', 255, false],
-                    'fees_section_body' => ['Fees and charges may depend on the service, product and transaction. Contact our team for the current fee schedule and details relevant to your needs before proceeding.', 3000, true],
-                    'fees_contact_button' => ['Contact Us', 100, false],
-                ],
-            ],
             'resources' => [
                 'title' => 'Investor Resources',
                 'fields' => [

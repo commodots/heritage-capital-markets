@@ -66,6 +66,18 @@
         @endforeach
     </table>
 
+    @if ($staffFields !== [])
+        <h2>HCML staff use only</h2>
+        <table>
+            @foreach ($staffFields as $field)
+                <tr>
+                    <td class="label">{{ $field['label'] }} <span class="muted">To be filled by HCML staff.</span></td>
+                    <td>{{ $field['type'] === 'yes_no' ? '[ ] Yes    [ ] No' : '' }}</td>
+                </tr>
+            @endforeach
+        </table>
+    @endif
+
     @foreach ($peopleLists as $key => $title)
         @if (!empty($formData[$key]))
             <h2>{{ $title }}</h2>
@@ -86,7 +98,7 @@
         @endif
     @endforeach
 
-    @foreach ($legalDisclosure as $section)
+    @foreach ($legalDisclosure as $sectionKey => $section)
         <section class="disclosure">
             <h2>{{ $section['title'] }}</h2>
             @if (isset($section['clauses']))
@@ -101,13 +113,45 @@
             @endforeach
             @if (isset($section['acknowledgement']))
                 <p><strong>{{ $section['acknowledgement'] }}</strong></p>
+                <p>Accepted: {{ !empty($formData['declaration_acknowledgements'][$sectionKey]) ? 'Yes' : 'No' }}</p>
             @endif
         </section>
+        @if ($application->account_type === 'joint' && $sectionKey === 'eIndemnity')
+            <section class="disclosure">
+                <h2>Official Use Only</h2>
+                <p><strong>For HCML use only:</strong> Account Officer confirmation and Internal Control details are completed by Heritage Capital Markets.</p>
+                <p><strong>Account Officer</strong></p>
+                <p>I confirm that all documents submitted by the client for the purpose of opening both CSCS and HCML In-House accounts have been duly sighted and confirmed by me.</p>
+                <table>
+                    <tr><td class="label">Name</td><td></td><td class="label">Signature</td><td></td></tr>
+                    <tr><td class="label">Date</td><td></td><td class="label">Internal Control</td><td></td></tr>
+                </table>
+            </section>
+        @endif
     @endforeach
+
+    @if ($application->account_type === 'individual')
+        <h2>Please note</h2>
+        <ul>
+            <li>Kindly attach two recent passport photographs, a copy of identification card (National ID, Drivers' License, Int'l Passport or Voters Card), and a current copy of utility bill.</li>
+            <li>Clients can either choose to be settled directly by CSCS or paid by Heritage Capital Markets Limited after a transaction is consummated. Clients who choose to be settled directly should indicate by filling a direct settlement mandate form and submit it to us for processing.</li>
+        </ul>
+    @elseif ($documentUploads !== [])
+        <h2>{{ ucfirst($application->account_type) }} account requirements</h2>
+        <ol>
+            @foreach ($documentUploads as $document)
+                <li>{{ $document['label'] }}</li>
+            @endforeach
+        </ol>
+    @endif
 
     <h2>Supporting documents</h2>
     @forelse (array_keys($application->documents ?? []) as $document)
-        <p>{{ ucfirst(str_replace('_', ' ', $document)) }}</p>
+        @php
+            $documentKey = preg_replace('/_\d+$/', '', $document);
+            $documentLabel = collect($documentUploads)->firstWhere('key', $documentKey)['label'] ?? ucfirst(str_replace('_', ' ', $document));
+        @endphp
+        <p>{{ $documentLabel }}</p>
     @empty
         <p class="muted">No supporting documents were uploaded.</p>
     @endforelse

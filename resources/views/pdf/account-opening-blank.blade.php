@@ -31,6 +31,18 @@
         This printable form mirrors the current online application fields. Use the online form for validation and to enter additional applicants.
     </p>
 
+    @if ($schema['staffFields'] !== [])
+        <h2>HCML staff use only</h2>
+        <table>
+            @foreach ($schema['staffFields'] as $field)
+                <tr>
+                    <td class="label">{{ $field['label'] }} <span class="note">To be filled by HCML staff.</span></td>
+                    <td class="answer">{{ $field['type'] === 'yes_no' ? '[ ] Yes &nbsp;&nbsp; [ ] No' : '' }}</td>
+                </tr>
+            @endforeach
+        </table>
+    @endif
+
     @foreach ($schema['fieldsByStep'] as $stepIndex => $stepFields)
         @php
             $fields = array_values(array_filter(
@@ -47,7 +59,7 @@
                     <tr>
                         @foreach ($row as $field)
                             <td class="label">
-                                {{ $schema['fieldLabels'][$field] ?? ucfirst(str_replace('_', ' ', $field)) }}
+                                {{ $schema['type'] === 'individual' && $field === 'id_type' ? 'Other Means of Identification' : ($schema['type'] === 'individual' && $field === 'id_number' ? 'ID Number' : ($schema['fieldLabels'][$field] ?? ucfirst(str_replace('_', ' ', $field)))) }}
                                 @if (in_array($field, $requiredFields, true))*@endif
                             </td>
                             <td class="answer"></td>
@@ -87,15 +99,64 @@
         @endif
     @endforeach
 
-    <h2>Supporting documents (where applicable)</h2>
-    <p>[ ] Passport photograph &nbsp;&nbsp; [ ] Means of identification &nbsp;&nbsp; [ ] Recent utility bill</p>
-    <p>[ ] Birth certificate (minor account) &nbsp;&nbsp; [ ] Signature / mandate</p>
+    @if ($schema['documentUploads'] !== [])
+        <h2>{{ $schema['accountLabel'] }} document requirements</h2>
+        <ol>
+            @foreach ($schema['documentUploads'] as $document)
+                <li>{{ $document['label'] }}</li>
+            @endforeach
+        </ol>
+    @elseif ($schema['type'] === 'individual')
+        <h2>Please note</h2>
+        <ul class="note">
+            <li>Kindly attach two recent passport photographs, a copy of identification card (National ID, Drivers' License, Int'l Passport or Voters Card), and a current copy of utility bill.</li>
+            <li>Clients can either choose to be settled directly by CSCS or paid by Heritage Capital Markets Limited after a transaction is consummated. Clients who choose to be settled directly should indicate by filling a direct settlement mandate form and submit it to us for processing.</li>
+        </ul>
+    @else
+        <h2>Supporting documents (where applicable)</h2>
+        <p>[ ] Passport photograph &nbsp;&nbsp; [ ] Means of identification &nbsp;&nbsp; [ ] Recent utility bill</p>
+        <p>[ ] Birth certificate (minor account) &nbsp;&nbsp; [ ] Signature / mandate</p>
+    @endif
 
     <div class="declaration">
-        <strong>Declaration</strong>
-        <p>I confirm that the information supplied is accurate and consent to Heritage Capital Markets processing it for account-opening review.</p>
-        <p>Applicant / authorized signatory: <span class="line"></span> &nbsp; Date: <span class="line"></span></p>
+        <strong>Declarations and acknowledgements</strong>
+        @foreach ($schema['legalDisclosure'] as $section)
+            @if (isset($section['acknowledgement']))
+                <p>[ ] * {{ $section['acknowledgement'] }}</p>
+            @endif
+        @endforeach
+        @if ($schema['type'] === 'joint')
+            @for ($signatory = 1; $signatory <= 2; $signatory++)
+                <p><strong>Joint Account Holder {{ $signatory }}</strong></p>
+                <p>Name *: <span class="line"></span> &nbsp; Signature *: <span class="line"></span> &nbsp; Date *: <span class="line"></span></p>
+            @endfor
+        @else
+            <p>Applicant / authorized signatory: <span class="line"></span> &nbsp; Date: <span class="line"></span></p>
+        @endif
+        @if (in_array($schema['type'], ['individual', 'joint'], true))
+            <p><strong>Witness (required)</strong></p>
+            <p>Name *: <span class="line"></span> &nbsp; Signature *: <span class="line"></span> &nbsp; Date *: <span class="line"></span></p>
+        @endif
     </div>
+
+    @if ($schema['type'] === 'joint')
+        <div class="declaration">
+            <strong>Official Use Only</strong>
+            <p><strong>For HCML use only:</strong> Account Officer confirmation and Internal Control details are completed by Heritage Capital Markets.</p>
+            <p><strong>Account Officer</strong></p>
+            <p>I confirm that all documents submitted by the client for the purpose of opening both CSCS and HCML In-House accounts have been duly sighted and confirmed by me.</p>
+            <table>
+                <tr>
+                    <td class="label">Name</td><td class="answer"></td>
+                    <td class="label">Signature</td><td class="answer"></td>
+                </tr>
+                <tr>
+                    <td class="label">Date</td><td class="answer"></td>
+                    <td class="label">Internal Control</td><td class="answer"></td>
+                </tr>
+            </table>
+        </div>
+    @endif
 
     <p class="footer">For additional entries or to submit this application, complete the online form at the Heritage Capital Markets website.</p>
 </body>

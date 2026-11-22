@@ -35,7 +35,11 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'accountApplication' => fn () => $request->session()->get('accountApplication'),
-            'whatsappBusinessPhone' => config('services.whatsapp.business_phone'),
+            'whatsappBusinessPhone' => fn () => ($setting = SiteSetting::query()
+                ->where('key', 'whatsapp_business_phone')
+                ->first())
+                    ? $setting->value
+                    : config('services.whatsapp.business_phone'),
             'marketTicker' => fn () => MarketQuote::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')

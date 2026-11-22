@@ -43,8 +43,9 @@ class AccountApplicationController extends Controller
     {
         abort_unless(in_array($type, self::TYPES, true), 404);
 
+        $stepCount = count(AccountOpeningFormSchema::forType($type)['stepTitles']);
         $step = (int) $request->input('step', 1);
-        if ($step < 1 || $step > 4) {
+        if ($step < 1 || $step > $stepCount) {
             throw ValidationException::withMessages(['step' => 'Invalid application step.']);
         }
 
@@ -56,7 +57,7 @@ class AccountApplicationController extends Controller
 
         $data = $request->validate([
             'application_id' => ['nullable', 'integer', 'exists:account_applications,id'],
-            'step' => ['required', 'integer', 'between:1,4'],
+            'step' => ['required', 'integer', "between:1,{$stepCount}"],
             'form_data' => ['required', 'array'],
             'form_data.*' => ['nullable'],
             'documents' => ['nullable', 'array'],
@@ -91,6 +92,7 @@ class AccountApplicationController extends Controller
                 $mergedFormData[$peopleList] = $formData[$peopleList];
             }
         }
+        $mergedFormData = $this->removeFieldsNotInJointPdf($mergedFormData, $type);
         $app->form_data = $mergedFormData;
         $storedDocuments = $app->documents ?? [];
 
@@ -100,7 +102,7 @@ class AccountApplicationController extends Controller
             }
         }
         $app->documents = $storedDocuments;
-        $app->current_step = max($app->current_step, min(4, $step + 1));
+        $app->current_step = max($app->current_step, min($stepCount, $step + 1));
 
         $form = $app->form_data;
         $individualName = trim(implode(' ', array_filter([
@@ -137,10 +139,18 @@ class AccountApplicationController extends Controller
             'legal_signatories' => is_string($request->input('legal_signatories'))
                 ? json_decode($request->input('legal_signatories'), true)
                 : $request->input('legal_signatories'),
+            'declaration_acknowledgements' => is_string($request->input('declaration_acknowledgements'))
+                ? json_decode($request->input('declaration_acknowledgements'), true)
+                : $request->input('declaration_acknowledgements'),
         ]);
-        $data = $request->validate([
+        $rules = [
             'application_id' => ['required', 'integer', 'exists:account_applications,id'],
             'declaration_accepted' => ['accepted'],
+            'declaration_acknowledgements' => ['required', 'array'],
+            'declaration_acknowledgements.termsConditions' => ['accepted'],
+            'declaration_acknowledgements.antiMoneyLaundering' => ['accepted'],
+            'declaration_acknowledgements.eIndemnity' => ['accepted'],
+            'declaration_acknowledgements.riskDisclosure' => ['accepted'],
             'legal_signatories' => ['required', 'array', 'min:1'],
             'legal_signatories.*.terms_name' => ['required', 'string', 'max:150'],
             'legal_signatories.*.terms_signature' => ['required', 'string', 'max:150'],
@@ -156,7 +166,15 @@ class AccountApplicationController extends Controller
             'indemnity_witness_date' => ['nullable', 'date'],
             'documents' => ['nullable', 'array'],
             'documents.*' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
-        ]);
+        ];
+        if (in_array($type, ['individual', 'joint'], true)) {
+            $rules = array_merge($rules, [
+                'indemnity_witness_name' => ['required', 'string', 'max:150'],
+                'indemnity_witness_signature' => ['required', 'string', 'max:150'],
+                'indemnity_witness_date' => ['required', 'date'],
+            ]);
+        }
+        $data = $request->validate($rules);
 
         $app = AccountApplication::whereKey($data['application_id'])
             ->where('account_type', $type)
@@ -166,6 +184,7 @@ class AccountApplicationController extends Controller
 
         // Type-specific required-field validation (per HCML-approved KYC requirements).
         $formData = $app->form_data ?? [];
+        $formData = $this->removeFieldsNotInJointPdf($formData, $type);
         $missing = [];
         foreach ($this->requiredFields($type) as $field) {
             if (blank($formData[$field] ?? null)) {
@@ -179,6 +198,19 @@ class AccountApplicationController extends Controller
         }
         $this->validateFormData($formData, $type);
         $schema = AccountOpeningFormSchema::forType($type);
+        if ($schema['documentUploads'] !== []) {
+            $uploadedKeys = array_keys($request->file('documents', []));
+            foreach ($schema['documentUploads'] as $document) {
+                $hasUpload = collect($uploadedKeys)->contains(
+                    fn ($key) => $key === $document['key'] || Str::startsWith($key, $document['key'].'_'),
+                );
+                if (! $hasUpload) {
+                    throw ValidationException::withMessages([
+                        'documents.'.$document['key'] => $document['label'].' is required.',
+                    ]);
+                }
+            }
+        }
         $signatoryCount = $schema['peopleField'] === null
             ? 1
             : count($formData[$schema['peopleField']] ?? []);
@@ -189,6 +221,7 @@ class AccountApplicationController extends Controller
         }
 
         $formData['declaration_accepted'] = (bool) $data['declaration_accepted'];
+        $formData['declaration_acknowledgements'] = $data['declaration_acknowledgements'];
         $formData['legal_signatories'] = $data['legal_signatories'];
         $formData['indemnity_date'] = $data['indemnity_date'];
         foreach ([
@@ -232,11 +265,13 @@ class AccountApplicationController extends Controller
         $app->pdf_path = $pdfPath;
         $app->save();
 
-        Mail::to($superAdminEmails)->queue(new AccountApplicationSubmitted(
+        $notification = new AccountApplicationSubmitted(
             $app,
             $pdfContent,
             route('admin.account-applications.pdf', $app),
-        ));
+        );
+        $notification->onConnection('failover');
+        Mail::to($superAdminEmails)->queue($notification);
 
         session()->forget([
             'account_application_'.$app->id,
@@ -300,6 +335,26 @@ class AccountApplicationController extends Controller
         return AccountOpeningFormSchema::forType($type)['requiredFields'];
     }
 
+    private function removeFieldsNotInJointPdf(array $formData, string $type): array
+    {
+        if ($type === 'joint') {
+            foreach ([
+                'bank_name',
+                'bank_branch',
+                'bank_account_name',
+                'bank_account_number',
+                'account_opened_at',
+                'bvn',
+                'account_type',
+                'file_number',
+            ] as $field) {
+                unset($formData[$field]);
+            }
+        }
+
+        return $formData;
+    }
+
     private function currentDraft(string $type): ?AccountApplication
     {
         $id = session()->get('account_application_current_'.$type);
@@ -324,6 +379,7 @@ class AccountApplicationController extends Controller
     {
         $optionalRules = [
             'email' => ['email', 'max:190'],
+            'nationality' => ['string', 'max:80'],
             'next_of_kin_email' => ['email', 'max:190'],
             'date_of_birth' => ['date'],
             'deceased_date_of_birth' => ['date'],
@@ -331,6 +387,7 @@ class AccountApplicationController extends Controller
             'account_opened_at' => ['date'],
             'id_expiry' => ['date'],
             'id_number' => ['string', 'max:100'],
+            'nin' => ['digits:11'],
             'bvn' => ['digits:11'],
             'bank_account_number' => ['digits:10'],
             'account_type' => ['in:Savings,Current'],
@@ -351,7 +408,11 @@ class AccountApplicationController extends Controller
         }
 
         $schema = AccountOpeningFormSchema::forType($type);
-        if (filled($formData['id_type'] ?? null)) {
+        if ($type === 'individual') {
+            $rules['id_type'] = [
+                'in:'.implode(',', array_values(array_diff($schema['identificationTypes'], ['NIN']))),
+            ];
+        } elseif (filled($formData['id_type'] ?? null)) {
             $rules['id_type'] = ['in:'.implode(',', $schema['identificationTypes'])];
         }
 
@@ -427,6 +488,8 @@ class AccountApplicationController extends Controller
             'fieldLabels' => $schema['fieldLabels'],
             'personFieldLabels' => $schema['personFieldLabels'],
             'legalDisclosure' => $schema['legalDisclosure'],
+            'documentUploads' => $schema['documentUploads'],
+            'staffFields' => $schema['staffFields'],
         ])->setPaper('a4')->output();
     }
 

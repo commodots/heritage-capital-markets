@@ -173,7 +173,6 @@ const socialLinks = computed(() => ({
                     <div class="space-y-2 text-sm text-white/70">
                         <a href="/investment-solutions" class="block hover:text-white">Our Services</a>
                         <a href="/investment-solutions" class="block hover:text-white">Products</a>
-                        <a href="/fees-charges" class="block hover:text-white">Fees & Charges</a>
                     </div>
                 </div>
 

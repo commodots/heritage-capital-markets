@@ -190,7 +190,6 @@ class PublicPageContentTest extends TestCase
         foreach ([
             'board' => 'Admin/PublicPageContent/BoardManagement',
             'governance' => 'Admin/PublicPageContent/CorporateGovernance',
-            'fees' => 'Admin/PublicPageContent/FeesCharges',
             'resources' => 'Admin/PublicPageContent/Resources',
             'privacy' => 'Admin/PublicPageContent/PrivacyPolicy',
             'terms' => 'Admin/PublicPageContent/TermsOfUse',
@@ -203,6 +202,10 @@ class PublicPageContentTest extends TestCase
                     ->component($component)
                     ->where('groupKey', $group));
         }
+
+        $this->actingAs($admin)
+            ->get('/admin/page-content/fees')
+            ->assertNotFound();
     }
 
     public function test_editing_one_admin_page_does_not_overwrite_another_page(): void
@@ -213,16 +216,16 @@ class PublicPageContentTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
-            ->post('/admin/page-content/fees', [
-                'fees_title' => 'Updated Fees',
+            ->post('/admin/page-content/privacy', [
+                'privacy_title' => 'Updated Privacy',
                 'board_title' => 'Should Not Be Saved',
             ])
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('site_settings', [
-            'key' => 'fees_title',
-            'value' => 'Updated Fees',
+            'key' => 'privacy_title',
+            'value' => 'Updated Privacy',
         ]);
         $this->assertDatabaseHas('site_settings', [
             'key' => 'board_title',
