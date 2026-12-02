@@ -63,6 +63,9 @@ function fieldLabel(key) { return key.replaceAll('_', ' ') }
         </section>
         <aside class="h-fit rounded-xl border bg-white p-6">
           <h2 class="text-lg font-semibold">Review decision</h2>
+          <p class="mt-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-slate-700">
+            To download the application form, set the status to Submitted and click Save review. The download button will appear above.
+          </p>
           <form class="mt-5 space-y-4" @submit.prevent="save"><label class="block"><span
                 class="text-sm font-semibold">Status</span><select v-model="form.status"
                 class="mt-2 w-full border px-3 py-3">
