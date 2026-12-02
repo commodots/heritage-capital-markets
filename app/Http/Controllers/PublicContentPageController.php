@@ -14,13 +14,6 @@ class PublicContentPageController extends Controller
         ]);
     }
 
-    public function corporateGovernance()
-    {
-        return Inertia::render('CorporateGovernance', [
-            'content' => PublicPageContent::values(),
-        ]);
-    }
-
     public function legal(string $group)
     {
         $pageGroup = PublicPageContent::group($group);

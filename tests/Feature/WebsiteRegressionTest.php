@@ -107,7 +107,6 @@ class WebsiteRegressionTest extends TestCase
             '/',
             '/about-us',
             '/board-management',
-            '/corporate-governance',
             '/privacy-policy',
             '/terms-of-use',
             '/risk-disclosure',
@@ -131,5 +130,10 @@ class WebsiteRegressionTest extends TestCase
     public function test_fees_charges_page_is_removed(): void
     {
         $this->get('/fees-charges')->assertNotFound();
+    }
+
+    public function test_corporate_governance_page_is_removed(): void
+    {
+        $this->get('/corporate-governance')->assertNotFound();
     }
 }

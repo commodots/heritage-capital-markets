@@ -214,7 +214,6 @@ class PublicPageContentTest extends TestCase
 
         foreach ([
             'board' => 'Admin/PublicPageContent/BoardManagement',
-            'governance' => 'Admin/PublicPageContent/CorporateGovernance',
             'resources' => 'Admin/PublicPageContent/Resources',
             'privacy' => 'Admin/PublicPageContent/PrivacyPolicy',
             'terms' => 'Admin/PublicPageContent/TermsOfUse',
@@ -227,6 +226,10 @@ class PublicPageContentTest extends TestCase
                     ->component($component)
                     ->where('groupKey', $group));
         }
+
+        $this->actingAs($admin)
+            ->get('/admin/page-content/governance')
+            ->assertNotFound();
 
         $this->actingAs($admin)
             ->get('/admin/page-content/fees')

@@ -73,9 +73,6 @@ Route::get('/about-us', [AboutController::class, 'index'])
 Route::get('/board-management', [PublicContentPageController::class, 'boardManagement'])
     ->name('board-management');
 
-Route::get('/corporate-governance', [PublicContentPageController::class, 'corporateGovernance'])
-    ->name('corporate-governance');
-
 Route::get('/privacy-policy', [PublicContentPageController::class, 'privacyPolicy'])
     ->name('privacy-policy');
 
@@ -320,11 +317,11 @@ Route::prefix('admin')
 
         Route::middleware('feature:pages')->group(function () {
             Route::get('/page-content/{group}', [PublicPageContentController::class, 'edit'])
-                ->whereIn('group', ['about', 'investment-solutions', 'investment-details', 'investor-login', 'governance', 'resources', 'privacy', 'terms', 'risk'])
+                ->whereIn('group', ['about', 'investment-solutions', 'investment-details', 'investor-login', 'resources', 'privacy', 'terms', 'risk'])
                 ->name('admin.page-content.edit');
 
             Route::post('/page-content/{group}', [PublicPageContentController::class, 'update'])
-                ->whereIn('group', ['about', 'investment-solutions', 'investment-details', 'investor-login', 'governance', 'resources', 'privacy', 'terms', 'risk'])
+                ->whereIn('group', ['about', 'investment-solutions', 'investment-details', 'investor-login', 'resources', 'privacy', 'terms', 'risk'])
                 ->name('admin.page-content.update');
         });
 

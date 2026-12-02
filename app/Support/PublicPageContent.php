@@ -297,23 +297,6 @@ class PublicPageContent
                 'description' => 'Add member names and details below. Leave a name blank to keep that profile hidden.',
                 'fields' => $boardFields,
             ],
-            'governance' => [
-                'title' => 'Corporate Governance',
-                'fields' => [
-                    'governance_eyebrow' => ['About Heritage', 100, false],
-                    'governance_title' => ['Corporate Governance', 255, false],
-                    'governance_intro' => ['Our approach is grounded in integrity, accountability and responsible service to our clients.', 2000, true],
-                    'governance_principles_title' => ['Our principles', 255, false],
-                    'governance_principles_intro' => ['Heritage Capital Markets is committed to conducting its business with professionalism and transparency. We aim to act in our clients’ interests, uphold applicable requirements and maintain high standards in our work.', 3000, true],
-                    'governance_principle_1_title' => ['Integrity', 255, false],
-                    'governance_principle_1_body' => ['We value honest conduct and clear communication.', 1000, true],
-                    'governance_principle_2_title' => ['Accountability', 255, false],
-                    'governance_principle_2_body' => ['We take responsibility for our decisions and actions.', 1000, true],
-                    'governance_principle_3_title' => ['Client focus', 255, false],
-                    'governance_principle_3_body' => ['We work to understand and support our clients’ needs.', 1000, true],
-                    'governance_contact_text' => ['For questions about our governance practices, please contact us.', 500, false],
-                ],
-            ],
             'resources' => [
                 'title' => 'Investor Resources',
                 'fields' => [

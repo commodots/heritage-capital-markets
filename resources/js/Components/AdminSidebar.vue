@@ -152,7 +152,6 @@ function closeSidebar() {
                     </template>
                     <a v-if="can('board_management')" href="/admin/page-content/board" :class="['admin-sub-item', subItemClass('/admin/page-content/board')]">Board &amp; Management</a>
                     <template v-if="can('pages')">
-                    <a href="/admin/page-content/governance" :class="['admin-sub-item', subItemClass('/admin/page-content/governance')]">Corporate Governance</a>
                     <a href="/admin/page-content/resources" :class="['admin-sub-item', subItemClass('/admin/page-content/resources')]">Investor Resources</a>
                     <p class="px-2 pb-1 pt-3 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/35">
                         Legal
