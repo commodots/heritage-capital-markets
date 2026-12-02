@@ -351,65 +351,38 @@ const journey = computed(() => [
                     <article
                         v-for="solution in solutionCards"
                         :key="solution.id"
-                        class="group flex min-h-42.5 overflow-hidden rounded-lg border border-heritage-border bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                        class="group relative isolate flex min-h-42.5 flex-col overflow-hidden rounded-lg border border-heritage-border bg-heritage-offwhite shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
                     >
-
+                        <img
+                            v-if="solution.featured_image"
+                            :src="assetUrl(solution.featured_image)"
+                            :alt="solution.title"
+                            class="absolute inset-0 z-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                            loading="lazy"
+                        />
                         <div
-                            class="w-[34%] shrink-0 overflow-hidden bg-heritage-offwhite"
-                        >
+                            v-else
+                            class="absolute inset-0 z-0 bg-gradient-to-br from-heritage-navy via-heritage-deep to-heritage-navy"
+                            aria-hidden="true"
+                        ></div>
 
-                            <img
-                                v-if="solution.featured_image"
-                                :src="assetUrl(solution.featured_image)"
-                                :alt="solution.title"
-                                class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                loading="lazy"
-                            />
-
-                            <div
-                                v-else
-                                class="flex h-full items-center justify-center bg-heritage-navy text-heritage-gold"
-                            >
-                                <span class="font-display text-xl">
-                                    Heritage
-                                </span>
+                        <div class="relative z-20 mt-auto w-full p-5">
+                            <div class="w-[90%] max-w-full rounded-lg border border-white/30 bg-white/20 p-4 shadow-lg backdrop-blur-md">
+                                <div class="mb-2 text-xl text-heritage-gold" aria-hidden="true">◇</div>
+                                <h3 class="font-display text-lg font-semibold leading-tight text-heritage-navy">
+                                    {{ solution.title }}
+                                </h3>
+                                <p class="mt-2 line-clamp-3 text-xs font-semibold leading-5 text-heritage-text">
+                                    {{ solution.short_description }}
+                                </p>
+                                <a
+                                    :href="solution.button_url || `/investment-solutions/${solution.slug}`"
+                                    class="mt-3 inline-flex items-center gap-1 text-xs font-bold text-heritage-gold transition hover:text-heritage-navy focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-heritage-gold"
+                                >
+                                    {{ solution.button_label || 'Learn More' }}
+                                    <span aria-hidden="true">→</span>
+                                </a>
                             </div>
-
-                        </div>
-
-
-                        <div class="flex flex-1 flex-col p-5">
-
-                            <div
-                                class="mb-3 text-xl text-heritage-gold"
-                            >
-                                ◇
-                            </div>
-
-                            <h3
-                                class="font-display text-lg leading-tight text-heritage-navy"
-                            >
-                                {{ solution.title }}
-                            </h3>
-
-                            <p
-                                class="mt-2 line-clamp-3 text-xs leading-5 text-heritage-muted"
-                            >
-                                {{ solution.short_description }}
-                            </p>
-
-
-                            <a
-                                :href="
-                                    solution.button_url ||
-                                    `/investment-solutions/${solution.slug}`
-                                "
-                                class="mt-auto pt-4 text-xs font-semibold text-heritage-gold transition hover:text-heritage-navy"
-                            >
-                                {{ solution.button_label || 'Learn More' }}
-                                <span class="ml-1">→</span>
-                            </a>
-
                         </div>
 
                     </article>
