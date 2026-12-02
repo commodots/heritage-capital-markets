@@ -54,7 +54,7 @@ const accountTypes = [
                             </a>
                             <a :href="`/resources/downloads/account-opening/${account.type}.pdf`"
                                 class="mt-2 block text-sm font-semibold text-heritage-navy hover:underline">
-                                Download blank PDF
+                                Download PDF
                             </a>
                         </article>
                     </div>
