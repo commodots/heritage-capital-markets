@@ -160,19 +160,7 @@ const socialLinks = computed(() => ({
                         <a href="/about-us" class="block hover:text-white">About Us</a>
                         <a href="/board-management" class="block hover:text-white">Board & Management</a>
                         <a href="/board-management#careers" class="block hover:text-white">Careers</a>
-                        <a href="/corporate-governance" class="block hover:text-white">Corporate Governance</a>
-                    </div>
-                </div>
-
-                <!-- Solutions -->
-                <div>
-                    <h3 class="mb-4 text-sm font-semibold text-heritage-gold">
-                        Investment Solutions
-                    </h3>
-
-                    <div class="space-y-2 text-sm text-white/70">
-                        <a href="/investment-solutions" class="block hover:text-white">Our Services</a>
-                        <a href="/investment-solutions" class="block hover:text-white">Products</a>
+                        
                     </div>
                 </div>
 
@@ -281,7 +269,7 @@ const socialLinks = computed(() => ({
                 </div>
 
                 <div>
-                    SEC License No. (Placeholder)
+                    SEC License No. SRN1341
                 </div>
 
             </div>

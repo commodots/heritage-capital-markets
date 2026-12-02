@@ -123,6 +123,31 @@ class PublicPageContentTest extends TestCase
                 ->where('content.board_member_1_image', $photoPath));
     }
 
+    public function test_admin_can_upload_a_careers_image_and_public_page_displays_it(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post('/admin/page-content/board', [
+                'board_careers_image' => UploadedFile::fake()->createWithContent(
+                    'careers.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r1sAAAAASUVORK5CYII='),
+                ),
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $imagePath = SiteSetting::where('key', 'board_careers_image')->value('value');
+        $this->assertNotEmpty($imagePath);
+        Storage::disk('public')->assertExists($imagePath);
+
+        $this->get('/board-management')
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('BoardManagement')
+                ->where('content.board_careers_image', $imagePath));
+    }
+
     public function test_clearing_a_board_member_profile_removes_the_photo_and_stored_file(): void
     {
         Storage::fake('public');

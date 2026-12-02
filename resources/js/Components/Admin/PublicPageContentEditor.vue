@@ -175,6 +175,15 @@ function selectImage(key, event) {
     imagePreviews.value[key] = URL.createObjectURL(file)
 }
 
+function removeImage(key) {
+    delete imageFiles.value[key]
+    if (imagePreviews.value[key]?.startsWith('blob:')) {
+        URL.revokeObjectURL(imagePreviews.value[key])
+    }
+    delete imagePreviews.value[key]
+    imageRemovals.value[key] = true
+}
+
 function saveMember(prefix, number) {
     const processingKey = `${prefix}_${number}`
     processingMembers.value[processingKey] = true
@@ -215,6 +224,9 @@ function submitGeneral() {
     processingIntro.value = true
     const payload = Object.fromEntries(Object.entries(form))
     Object.assign(payload, imageFiles.value)
+    for (const [key, removed] of Object.entries(imageRemovals.value)) {
+        if (removed) payload[key] = null
+    }
 
     for (const group of headlineGroups.value) {
         const lines = (mergedHeadlines[group.key] ?? '').split(/\r?\n/)
@@ -234,6 +246,9 @@ function submitGeneral() {
                     URL.revokeObjectURL(imagePreviews.value[key])
                 }
                 delete imagePreviews.value[key]
+            }
+            for (const key of Object.keys(imageRemovals.value)) {
+                delete imageRemovals.value[key]
             }
         },
         onFinish: () => { processingIntro.value = false },
@@ -372,9 +387,31 @@ function fieldError(key, field) {
                     <!-- Careers Section Fields -->
                     <div class="grid gap-5 border-t border-heritage-border pt-6 md:grid-cols-2">
                         <div v-for="[key, field] in boardCareerFields" :key="key"
-                            :class="field[2] ? 'md:col-span-2' : ''">
+                            :class="field[2] || field[3] === 'image' ? 'md:col-span-2' : ''">
                             <label :for="key" class="mb-2 block text-sm font-medium text-heritage-navy">{{ fieldLabel(key) }}</label>
-                            <textarea v-if="field[2]" :id="key" v-model="form[key]" rows="3"
+                            <div v-if="field[3] === 'image'" class="space-y-3">
+                                <img v-if="imagePreviews[key] || (props.settings[key] && !imageRemovals[key])"
+                                    :src="imagePreviews[key] || imageUrl(props.settings[key])"
+                                    :alt="`${fieldLabel(key)} preview`"
+                                    class="max-h-56 max-w-full rounded border border-heritage-border object-cover" />
+                                <p v-else class="text-sm text-heritage-muted">No careers image uploaded. The public page will use its default image.</p>
+                                <input :id="key" type="file"
+                                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                    @change="selectImage(key, $event)"
+                                    class="w-full rounded border border-heritage-border px-4 py-3 text-sm outline-none transition file:mr-4 file:rounded file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold file:text-heritage-navy focus:border-heritage-gold focus:ring-1 focus:ring-heritage-gold" />
+                                <div class="flex items-center gap-4">
+                                    <p class="text-xs text-heritage-muted">JPG, JPEG, PNG or WebP; maximum 10 MB.</p>
+                                    <button v-if="props.settings[key] || imagePreviews[key]" type="button"
+                                        @click="removeImage(key)"
+                                        class="text-xs font-semibold text-red-600 hover:underline">
+                                        Remove image
+                                    </button>
+                                </div>
+                                <p v-if="page.props.errors[key]" class="text-xs font-medium text-red-600">
+                                    {{ page.props.errors[key] }}
+                                </p>
+                            </div>
+                            <textarea v-else-if="field[2]" :id="key" v-model="form[key]" rows="3"
                                 class="w-full rounded border border-heritage-border px-4 py-3 text-sm outline-none transition focus:border-heritage-gold focus:ring-1 focus:ring-heritage-gold"></textarea>
                             <input v-else :id="key" v-model="form[key]" type="text"
                                 class="w-full rounded border border-heritage-border px-4 py-3 text-sm outline-none transition focus:border-heritage-gold focus:ring-1 focus:ring-heritage-gold" />

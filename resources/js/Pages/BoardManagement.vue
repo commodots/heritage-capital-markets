@@ -39,6 +39,12 @@ function imageUrl(path) {
     return cleanPath.startsWith('/') ? cleanPath : `/storage/${cleanPath}`
 }
 
+function careersImage() {
+    return props.content.board_careers_image
+        ? imageUrl(props.content.board_careers_image)
+        : receptionImage
+}
+
 </script>
 
 <template>
@@ -135,7 +141,7 @@ function imageUrl(path) {
         <section id="careers" class="scroll-mt-24 bg-heritage-offwhite py-16 md:py-24">
             <div class="container-heritage grid items-center gap-10 lg:grid-cols-2">
                 <div class="order-2 overflow-hidden rounded-md lg:order-1">
-                    <img :src="receptionImage" alt="Heritage Capital Markets office reception" class="h-72 w-full object-cover md:h-96" />
+                    <img :src="careersImage()" alt="Heritage Capital Markets office reception" class="h-72 w-full object-cover md:h-96" />
                 </div>
                 <div class="order-1 lg:order-2">
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-heritage-gold">{{ content.board_careers_eyebrow }}</p>

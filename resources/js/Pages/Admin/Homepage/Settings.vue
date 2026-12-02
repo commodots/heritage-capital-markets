@@ -467,17 +467,6 @@ const submit = () => {
                                 </div>
                             </div>
                         </div>
-
-                        <div
-                            class="border-t border-slate-200 bg-amber-50 px-6 py-4"
-                        >
-                            <p class="text-xs leading-5 text-amber-800">
-                                <strong>Before production:</strong>
-                                confirm all figures with Heritage Capital
-                                Markets. The current values are content
-                                placeholders pending client verification.
-                            </p>
-                        </div>
                     </section>
 
                     <!-- About Heritage -->

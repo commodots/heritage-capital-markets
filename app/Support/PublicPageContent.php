@@ -31,6 +31,7 @@ class PublicPageContent
         $boardFields['board_careers_title'] = ['Build your future with Heritage.', 255, false];
         $boardFields['board_careers_body'] = ['We value people who bring curiosity, professionalism and a commitment to excellent client service. Contact our team to enquire about career opportunities.', 3000, true];
         $boardFields['board_careers_button'] = ['Contact Us', 100, false];
+        $boardFields['board_careers_image'] = ['', 10240, false, 'image'];
 
         $aboutFields = [
             'about_hero_eyebrow' => ['Our Heritage. Your Advantage.', 100, false, 'text', 'Hero'],
