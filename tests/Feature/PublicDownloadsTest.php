@@ -15,6 +15,24 @@ class PublicDownloadsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_public_disk_stores_files_in_the_storage_link_target(): void
+    {
+        $path = 'research-reports/filesystem-test.pdf';
+        $disk = Storage::disk('public');
+
+        try {
+            $disk->put($path, 'test report');
+
+            $this->assertSame(
+                realpath(storage_path('app/public/' . $path)),
+                realpath($disk->path($path)),
+            );
+            $this->assertFileExists(storage_path('app/public/' . $path));
+        } finally {
+            $disk->delete($path);
+        }
+    }
+
     public function test_downloads_page_lists_published_documents_and_account_forms(): void
     {
         Storage::fake('public');
