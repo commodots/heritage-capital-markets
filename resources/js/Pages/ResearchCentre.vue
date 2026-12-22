@@ -13,7 +13,10 @@ defineProps({
 
 function assetUrl(path) {
     if (!path) return '/images/hero/slide-02-market-insights.webp'
-    return path.startsWith('/') ? path : `/${path}`
+    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
+        return path
+    }
+    return path.startsWith('research-reports/') ? `/storage/${path}` : `/${path}`
 }
 
 function formatDate(value) {

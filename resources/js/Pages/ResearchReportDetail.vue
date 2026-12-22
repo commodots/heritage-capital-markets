@@ -23,7 +23,10 @@ const canonicalPath = computed(() => `/research-centre/reports/${props.report.id
 
 function assetUrl(path) {
     if (!path) return '/images/hero/slide-02-market-insights.webp'
-    return path.startsWith('/') ? path : `/${path}`
+    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
+        return path
+    }
+    return path.startsWith('research-reports/') ? `/storage/${path}` : `/${path}`
 }
 
 function formatDate(value) {
@@ -76,11 +79,51 @@ function formatDate(value) {
                         class="mb-10 h-auto max-h-130 w-full rounded-xl object-cover"
                     />
 
+                    <div v-if="report.pdf_file" class="mb-8">
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="font-display text-2xl text-heritage-navy">Read the full report</h2>
+                            <div class="flex gap-4 text-sm font-semibold">
+                                <a
+                                    :href="assetUrl(report.pdf_file)"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-heritage-navy underline"
+                                >
+                                    Open PDF in new tab
+                                </a>
+                                <a
+                                    :href="assetUrl(report.pdf_file)"
+                                    :download="`${report.slug || 'research-report'}.pdf`"
+                                    class="text-heritage-gold underline"
+                                >
+                                    Download PDF
+                                </a>
+                            </div>
+                        </div>
+                        <iframe
+                            :src="assetUrl(report.pdf_file)"
+                            :title="`${report.title} PDF`"
+                            class="h-[80vh] min-h-[640px] w-full rounded-xl border border-heritage-border"
+                        >
+                            <p>
+                                Your browser cannot display this PDF.
+                                <a :href="assetUrl(report.pdf_file)">Open the report PDF</a>.
+                            </p>
+                        </iframe>
+                    </div>
+
                     <div
                         v-if="report.content"
-                        class="prose prose-slate max-w-none leading-8"
+                        class="prose prose-slate max-w-full leading-8"
                         v-html="report.content"
                     ></div>
+
+                    <p
+                        v-if="!report.pdf_file && !report.content"
+                        class="text-sm text-heritage-muted"
+                    >
+                        The full report is not available yet.
+                    </p>
                 </article>
 
                 <aside v-if="relatedReports.length">
